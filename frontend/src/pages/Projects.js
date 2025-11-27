@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import API from "../api/api";
 
 export default function Projects() {
@@ -10,7 +11,6 @@ export default function Projects() {
     const fetchProjects = async () => {
       try {
         const { data } = await API.get("/projects");
-        console.log("PROJECTS DATA:", data); // Debug: see the data in console
         setProjects(data);
       } catch (error) {
         console.error("Error fetching projects:", error);
@@ -18,7 +18,6 @@ export default function Projects() {
         setLoading(false);
       }
     };
-
     fetchProjects();
   }, []);
 
@@ -37,141 +36,63 @@ export default function Projects() {
     );
 
   return (
-    <>
-      <style>{`
-        .projects-container {
-          padding: 60px 20px;
-          background: #f5f5f5;
-          min-height: 100vh;
-          font-family: Arial, sans-serif;
-        }
-
-        .projects-title {
-          text-align: center;
-          font-size: 36px;
-          font-weight: bold;
-          margin-bottom: 50px;
-        }
-
-        .projects-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-          gap: 30px;
-          max-width: 1200px;
-          margin: auto;
-        }
-
-        .project-card {
-          background: white;
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-          display: flex;
-          flex-direction: column;
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .project-card:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 15px 25px rgba(0,0,0,0.2);
-        }
-
-        .project-image {
-          width: 100%;
-          height: 180px;
-          object-fit: cover;
-        }
-
-        .project-content {
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-        }
-
-        .project-title {
-          font-size: 22px;
-          font-weight: 600;
-          margin-bottom: 10px;
-        }
-
-        .project-description {
-          color: #555;
-          flex: 1;
-          margin-bottom: 10px;
-        }
-
-        .project-tech {
-          font-size: 14px;
-          color: #777;
-          margin-bottom: 15px;
-        }
-
-        .project-links {
-          display: flex;
-          gap: 15px;
-          margin-top: auto;
-        }
-
-        .project-link {
-          color: #4f46e5;
-          text-decoration: none;
-          font-weight: 500;
-        }
-
-        .project-link:hover {
-          text-decoration: underline;
-        }
-      `}</style>
-
-      <div className="projects-container">
-        <h2 className="projects-title">My Projects</h2>
-
-        <div className="projects-grid">
-          {projects.map((p) => (
-            <motion.div
-              key={p._id}
-              className="project-card"
-              whileHover={{ y: -5, boxShadow: "0px 15px 25px rgba(0,0,0,0.2)" }}
+    <div style={{ padding: "60px 20px", fontFamily: "Arial" }}>
+      <h2 style={{ textAlign: "center", fontSize: 36, marginBottom: 50 }}>
+        My Projects
+      </h2>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: 30,
+          maxWidth: 1200,
+          margin: "auto",
+        }}
+      >
+        {projects.map((p) => (
+          <motion.div
+            key={p._id}
+            whileHover={{ y: -5, boxShadow: "0px 15px 25px rgba(0,0,0,0.2)" }}
+            style={{
+              background: "#fff",
+              borderRadius: 12,
+              padding: 20,
+              display: "flex",
+              flexDirection: "column",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+            }}
+          >
+            {/* Clickable Project Title */}
+            <Link
+              to={`/projects/${p._id}/comments`}
+              style={{ fontSize: 22, fontWeight: 600, marginBottom: 10, color: "#4f46e5", textDecoration: "none" }}
             >
-              <img src={p.image} alt={p.title} className="project-image" />
+              {p.title}
+            </Link>
 
-              <div className="project-content">
-                <h3 className="project-title">{p.title}</h3>
-                <p className="project-description">{p.description}</p>
-                {p.techStack && (
-                  <p className="project-tech">
-                    <strong>Tech:</strong> {p.techStack.join(", ")}
-                  </p>
-                )}
+            <p style={{ color: "#555", marginBottom: 10 }}>{p.description}</p>
 
-                <div className="project-links">
-                  {p.githubLink && (
-                    <a
-                      href={p.githubLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-link"
-                    >
-                      GitHub
-                    </a>
-                  )}
-                  {p.liveLink && (
-                    <a
-                      href={p.liveLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-link"
-                    >
-                      Live Demo
-                    </a>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+            {p.techStack && (
+              <p style={{ fontSize: 14, color: "#777", marginBottom: 15 }}>
+                <strong>Tech:</strong> {p.techStack.join(", ")}
+              </p>
+            )}
+
+            <div style={{ display: "flex", gap: 15, marginTop: "auto" }}>
+              {p.githubLink && (
+                <a href={p.githubLink} target="_blank" rel="noopener noreferrer" style={{ color: "#4f46e5", textDecoration: "none" }}>
+                  GitHub
+                </a>
+              )}
+              {p.liveLink && (
+                <a href={p.liveLink} target="_blank" rel="noopener noreferrer" style={{ color: "#4f46e5", textDecoration: "none" }}>
+                  Live Demo
+                </a>
+              )}
+            </div>
+          </motion.div>
+        ))}
       </div>
-    </>
+    </div>
   );
 }

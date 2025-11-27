@@ -16,21 +16,25 @@ import ProfileWithServices from "./pages/ProfileWithServices";
 function App() {
   return (
     <>
-      <Navbar /> {/* Navbar only once */}
+      <Navbar /> {/* Navbar appears on all pages */}
 
       <div className="pt-24">
         <Routes>
+          {/* Main pages */}
           <Route path="/" element={<Home />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/skills" element={<Skills />} />
           <Route path="/projects" element={<Projects />} />
-          <Route path="/projects/:id" element={<ProjectDetails />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/education" element={<Education />} /> {/* Added */}
+          <Route path="/education" element={<Education />} />
           <Route path="/work" element={<Work />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile-with-services" element={<ProfileWithServices />} />
+
+          {/* Project details page */}
+          {/* Changed path to match clickable links in Home/Projects */}
+          <Route path="/projects/:id/comments" element={<ProjectDetails />} />
         </Routes>
       </div>
     </>

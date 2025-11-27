@@ -1,162 +1,99 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import API from "../api/api";
 
 export default function Home() {
   const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         const { data } = await API.get("/projects");
-        console.log("PROJECTS DATA:", data); // Debug
         setProjects(data);
       } catch (err) {
-        console.error(err);
+        console.error("Error fetching projects:", err);
+      } finally {
+        setLoading(false);
       }
     };
     fetchProjects();
   }, []);
 
+  if (loading)
+    return (
+      <p style={{ textAlign: "center", marginTop: 50, color: "#666" }}>
+        Loading projects...
+      </p>
+    );
+
+  if (projects.length === 0)
+    return (
+      <p style={{ textAlign: "center", marginTop: 50, color: "#666" }}>
+        No projects found.
+      </p>
+    );
+
   return (
-    <>
-      <style>{`
-        .home-section {
-          padding: 40px 20px;
-          background-color: #1d1d1d;
-          min-height: 100vh;
-          color: white;
-          font-family: Arial, sans-serif;
-        }
+    <div style={{ padding: "60px 20px", fontFamily: "Arial" }}>
+      <h1 style={{ textAlign: "center", fontSize: 36, fontWeight: "bold", marginBottom: 50 }}>
+        My Projects
+      </h1>
 
-        .home-title {
-          text-align: center;
-          font-size: 36px;
-          font-weight: bold;
-          margin-bottom: 40px;
-        }
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: 30,
+          maxWidth: 1200,
+          margin: "auto",
+        }}
+      >
+        {projects.map((p) => (
+          <div
+            key={p._id}
+            style={{
+              background: "#2c2c2c",
+              borderRadius: 12,
+              padding: 20,
+              color: "#fff",
+              display: "flex",
+              flexDirection: "column",
+              boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
+              transition: "transform 0.3s ease, box-shadow 0.3s ease",
+            }}
+          >
+            {/* Project title as link to details */}
+            <Link
+              to={`/projects/${p._id}/comments`}
+              style={{ fontSize: 22, fontWeight: 600, marginBottom: 10, color: "#facc15", textDecoration: "none" }}
+            >
+              {p.title}
+            </Link>
 
-        .projects-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-          gap: 20px;
-          max-width: 1200px;
-          margin: auto;
-        }
+            <p style={{ color: "#ccc", marginBottom: 10 }}>{p.description}</p>
 
-        .project-card {
-          background: #2c2c2c;
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
-          display: flex;
-          flex-direction: column;
-        }
+            {p.techStack && (
+              <p style={{ fontSize: 14, color: "#999", marginBottom: 15 }}>
+                <strong>Tech:</strong> {p.techStack.join(", ")}
+              </p>
+            )}
 
-        .project-card:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 15px 25px rgba(0,0,0,0.5);
-        }
-
-        .project-image {
-          width: 100%;
-          height: 180px;
-          object-fit: cover;
-        }
-
-        .project-content {
-          padding: 15px;
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-        }
-
-        .project-title {
-          font-size: 20px;
-          font-weight: bold;
-          margin-bottom: 8px;
-        }
-
-        .project-description {
-          color: #ccc;
-          flex: 1;
-          margin-bottom: 8px;
-        }
-
-        .project-tech {
-          font-size: 14px;
-          color: #999;
-          margin-bottom: 12px;
-        }
-
-        .project-links {
-          display: flex;
-          gap: 10px;
-        }
-
-        .project-link {
-          color: #facc15;
-          text-decoration: none;
-          font-weight: 500;
-        }
-
-        .project-link:hover {
-          text-decoration: underline;
-        }
-
-        .no-projects {
-          text-align: center;
-          color: #aaa;
-          margin-top: 20px;
-        }
-      `}</style>
-
-      <section className="home-section">
-        <h1 className="home-title">My Projects</h1>
-
-        {projects.length === 0 ? (
-          <p className="no-projects">No projects found.</p>
-        ) : (
-          <div className="projects-grid">
-            {projects.map((p) => (
-              <div key={p._id} className="project-card">
-                <img src={p.image} alt={p.title} className="project-image" />
-                <div className="project-content">
-                  <h3 className="project-title">{p.title}</h3>
-                  <p className="project-description">{p.description}</p>
-                  {p.techStack && (
-                    <p className="project-tech">
-                      <strong>Tech:</strong> {p.techStack.join(", ")}
-                    </p>
-                  )}
-                  <div className="project-links">
-                    {p.githubLink && (
-                      <a
-                        href={p.githubLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-link"
-                      >
-                        GitHub
-                      </a>
-                    )}
-                    {p.liveLink && (
-                      <a
-                        href={p.liveLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-link"
-                      >
-                        Live Demo
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+            <div style={{ display: "flex", gap: 15, marginTop: "auto" }}>
+              {p.githubLink && (
+                <a href={p.githubLink} target="_blank" rel="noopener noreferrer" style={{ color: "#facc15" }}>
+                  GitHub
+                </a>
+              )}
+              {p.liveLink && (
+                <a href={p.liveLink} target="_blank" rel="noopener noreferrer" style={{ color: "#facc15" }}>
+                  Live Demo
+                </a>
+              )}
+            </div>
           </div>
-        )}
-      </section>
-    </>
+        ))}
+      </div>
+    </div>
   );
 }
